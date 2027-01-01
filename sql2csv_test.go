@@ -12,10 +12,6 @@ import (
 	"time"
 )
 
-func init() {
-	_ = os.Setenv("TZ", "UTC")
-}
-
 func TestWriteFile(t *testing.T) {
 	t.Parallel()
 	checkQueryAgainstResult(t, func(rows *sql.Rows) string {
@@ -197,7 +193,7 @@ func setupDatabase(t *testing.T) *sql.DB {
 	}
 	exec(t, db, "WIPE")
 	exec(t, db, "CREATE|people|name=string,age=int32,bdate=datetime,nickname=nullstring")
-	exec(t, db, "INSERT|people|name=Alice,age=?,bdate=?,nickname=?", 1, time.Unix(123456789, 0), nil)
+	exec(t, db, "INSERT|people|name=Alice,age=?,bdate=?,nickname=?", 1, time.Unix(123456789, 0).UTC(), nil)
 	return db
 }
 
@@ -210,7 +206,6 @@ func exec(t testing.TB, db *sql.DB, query string, args ...interface{}) {
 
 func assertCsvMatch(t *testing.T, expected string, actual string) {
 	t.Helper()
-	actual = strings.ReplaceAll(actual, " +0000 GMT", " +0000 UTC") // TODO: Fix it: https://github.com/datatug/sql2csv/issues/1
 	if actual != expected {
 		t.Errorf("Expected CSV:\n\n%v\n Got CSV:\n\n%v\n", expected, actual)
 	}
